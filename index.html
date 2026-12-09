@@ -76,9 +76,22 @@
   .done .door,.done .card{visibility:hidden}
 
   @media (prefers-reduced-motion:reduce){
-    .door,.interior,.piece{transition-duration:.01s!important;transition-delay:0s!important}
+
     .glow{animation:none}
   }
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  .shine{
+    position:absolute;left:50%;top:50%;width:40.6%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;overflow:hidden;pointer-events:none;transition:opacity .3s ease;
+  }
+  .shine::before{
+    content:"";position:absolute;top:-30%;bottom:-30%;width:38%;left:-60%;
+    background:linear-gradient(100deg,rgba(255,250,230,0) 0%,rgba(255,250,230,.55) 50%,rgba(255,250,230,0) 100%);
+    transform:skewX(-18deg);mix-blend-mode:screen;
+    animation:sweep 3.6s ease-in-out infinite 1s;
+  }
+  @keyframes sweep{0%{left:-60%}45%{left:130%}100%{left:130%}}
+  .open .shine{opacity:0}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -91,10 +104,83 @@
     <div class="piece phrase"></div>
     <div class="glow"></div>
     <div class="piece seal"></div>
+    <div class="shine"></div>
     <button class="hit" id="hit" aria-label="Toque no selo para abrir o convite"></button>
   </div>
   <p class="sr">Confraternização do CAE Mulheres Butantã. Celebre o ano que a gente fez acontecer!</p>
 </main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+  /* light effects: falling snow and gold glints, plus a burst when the seal opens */
+  (() => {
+    const cv = document.getElementById('fx'), cx = cv.getContext('2d');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1;
+    const fit = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    fit(); addEventListener('resize', fit);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const GOLD = ['255,226,150', '243,210,120', '255,244,210', '230,190,100'];
+    const N = Math.round(Math.min(90, W * H / 6000) * (reduce ? .5 : 1));
+    const flakes = Array.from({length: N}, () => mk(true));
+    function mk(any) {
+      const glint = Math.random() < .38;
+      return { x: rnd(0, W), y: any ? rnd(0, H) : rnd(-40, -5), r: glint ? rnd(2.5, 5) : rnd(1, 2.6),
+        vy: glint ? rnd(10, 22) : rnd(14, 34), sway: rnd(6, 18), ph: rnd(0, 6.28), sp: rnd(.6, 1.6),
+        glint, c: glint ? GOLD[(Math.random() * 4) | 0] : '255,250,240', a: glint ? rnd(.6, 1) : rnd(.35, .75) };
+    }
+    const burst = [];
+    window.fxBurst = (x, y) => {
+      const K = reduce ? 70 : 140;
+      for (let i = 0; i < K; i++) {
+        const ang = rnd(0, 6.283), sp = rnd(80, 420);
+        burst.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - rnd(40, 160), r: rnd(1.5, 4.5),
+          life: 0, max: rnd(1.1, 2.2), c: GOLD[(Math.random() * 4) | 0], star: Math.random() < .5 });
+      }
+    };
+    function star(x, y, r, a, c) {
+      cx.fillStyle = `rgba(${c},${a})`;
+      cx.beginPath();
+      cx.moveTo(x, y - r * 2.2); cx.quadraticCurveTo(x, y, x + r * 2.2, y);
+      cx.quadraticCurveTo(x, y, x, y + r * 2.2); cx.quadraticCurveTo(x, y, x - r * 2.2, y);
+      cx.quadraticCurveTo(x, y, x, y - r * 2.2); cx.fill();
+      const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+      g.addColorStop(0, `rgba(${c},${a * .7})`); g.addColorStop(1, `rgba(${c},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.4, 0, 6.283); cx.fill();
+    }
+    function dot(x, y, r, a, c) {
+      const g = cx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill();
+    }
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, .05); last = now;
+      const t = now / 1000;
+      cx.clearRect(0, 0, W, H);
+      for (const f of flakes) {
+        f.y += f.vy * dt; f.x += Math.sin(t * f.sp + f.ph) * f.sway * dt;
+        if (f.y > H + 10) Object.assign(f, mk(false));
+        if (f.glint) star(f.x, f.y, f.r * (.55 + .45 * Math.abs(Math.sin(t * 2.2 * f.sp + f.ph))), f.a, f.c);
+        else dot(f.x, f.y, f.r * 1.8, f.a, f.c);
+      }
+      for (let i = burst.length - 1; i >= 0; i--) {
+        const p = burst[i];
+        p.life += dt; if (p.life > p.max) { burst.splice(i, 1); continue; }
+        p.vy += 260 * dt; p.vx *= .985; p.vy *= .985;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const a = 1 - p.life / p.max;
+        p.star ? star(p.x, p.y, p.r * .8, a, p.c) : dot(p.x, p.y, p.r * 1.6, a, p.c);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
 <script>
   const stage = document.getElementById('stage');
   const hit = document.getElementById('hit');
@@ -111,7 +197,9 @@
     if (opened) return;
     opened = true;
     stage.classList.remove('seal-press');
+    const b = hit.getBoundingClientRect();
     stage.classList.add('open');
+    setTimeout(() => window.fxBurst && fxBurst(b.left + b.width / 2, b.top + b.height / 2), 180);
     hit.remove();
     if (navigator.vibrate) navigator.vibrate(15);
     setTimeout(() => stage.classList.add('done'), 1800);
