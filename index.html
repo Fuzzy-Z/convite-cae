@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confraternização CAE Mulheres Butantã</title>
+<meta name="claude:search" content="Convite digital de confraternização de fim de ano em estilo natalino vermelho, verde e dourado. A pessoa vê um envelope fechado com um selo dourado no centro e, ao tocar no selo, as duas portas se abrem com animação e revelam o convite com data, horário e endereço. Parecido com um cartão de Natal animado ou convite de envelope interativo.">
+<meta name="theme-color" content="#3a0b0e">
+<link rel="preload" as="image" href="portas.jpg">
+<link rel="preload" as="image" href="capa.jpg">
+<link rel="preload" as="image" href="interior.jpg">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#3a0b0e radial-gradient(ellipse at 50% 40%,#6b1418 0%,#3a0b0e 70%);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;min-height:100dvh;overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .stage{
+    width:min(calc(100vw - 20px), calc((100vh - 20px) * 105 / 148));
+    width:min(calc(100vw - 20px), calc((100dvh - 20px) * 105 / 148));
+    aspect-ratio:105/148;position:relative;
+    perspective:1600px;
+    opacity:0;transition:opacity .5s ease;
+  }
+  .stage.ready{opacity:1}
+  .card{position:absolute;inset:0;border-radius:6px;perspective:1600px;box-shadow:0 18px 50px rgba(0,0,0,.55);transition:box-shadow .6s ease .3s}
+  .open .card{box-shadow:none}
+  .interior{
+    position:absolute;inset:0;border-radius:6px;
+    background:url(interior.jpg) center/100% 100% no-repeat;
+    transform:scale(.94);opacity:0;filter:brightness(.7);
+    transition:transform 1.2s cubic-bezier(.2,.7,.2,1) .55s, opacity .9s ease .45s, filter 1.2s ease .55s;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  .door{
+    position:absolute;top:0;bottom:0;width:50%;
+    background-image:url(portas.jpg);background-size:200% 100%;background-repeat:no-repeat;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    transition:transform 1.25s cubic-bezier(.55,.05,.25,1) .35s, filter 1.25s ease .35s;
+    will-change:transform;
+  }
+  .door.l{left:0;background-position:0 0;transform-origin:left center;border-radius:6px 0 0 6px}
+  .door.r{right:0;background-position:100% 0;transform-origin:right center;border-radius:0 6px 6px 0}
+  /* seal and phrase come from the original cover, clipped to their area */
+  .piece{position:absolute;inset:0;background:url(capa.jpg) center/100% 100% no-repeat;pointer-events:none;
+    transition:opacity .45s ease, transform .5s ease}
+  .phrase{clip-path:inset(66.6% 21.5% 23.6% 21.5% round 14px)}
+  .seal{clip-path:ellipse(20.3% 14.4% at 50% 50%);transform-origin:50% 50%}
+  .glow{
+    position:absolute;left:50%;top:50%;width:41%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;pointer-events:none;
+    box-shadow:0 0 0 0 rgba(243,227,181,.55);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(243,227,181,.6)}
+    70%{box-shadow:0 0 0 18px rgba(243,227,181,0)}
+    100%{box-shadow:0 0 0 0 rgba(243,227,181,0)}
+  }
+  button.hit{
+    position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;border:0;background:transparent;cursor:pointer;
+  }
+  button.hit:focus-visible{outline:3px solid #f3e3b5;outline-offset:4px}
+  .seal-press .seal{transform:scale(.93)}
+
+  .open .seal{opacity:0;transform:scale(1.25)}
+  .open .phrase{opacity:0}
+  .open .glow{display:none}
+  .open .door.l{transform:rotateY(-108deg);filter:brightness(.55)}
+  .open .door.r{transform:rotateY(108deg);filter:brightness(.55)}
+  .open .interior{transform:none;opacity:1;filter:none}
+  .done .door,.done .card{visibility:hidden}
+
+  @media (prefers-reduced-motion:reduce){
+    .door,.interior,.piece{transition-duration:.01s!important;transition-delay:0s!important}
+    .glow{animation:none}
+  }
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="interior" role="img" aria-label="Convite: CAE Mulheres Butantã. Confraternização. Quarta-feira, 16 de dezembro de 2026, às 15h30, na Rua Doutor Paulo Leite de Oliveira. Sua presença faz parte dessa celebração."></div>
+  <div class="card" id="card">
+    <div class="door l"></div>
+    <div class="door r"></div>
+    <div class="piece phrase"></div>
+    <div class="glow"></div>
+    <div class="piece seal"></div>
+    <button class="hit" id="hit" aria-label="Toque no selo para abrir o convite"></button>
+  </div>
+  <p class="sr">Confraternização do CAE Mulheres Butantã. Celebre o ano que a gente fez acontecer!</p>
+</main>
+<script>
+  const stage = document.getElementById('stage');
+  const hit = document.getElementById('hit');
+  const srcs = ['portas.jpg','capa.jpg','interior.jpg'];
+  let left = srcs.length;
+  const show = () => stage.classList.add('ready');
+  srcs.forEach(s => { const i = new Image(); i.onload = i.onerror = () => { if (--left === 0) show(); }; i.src = s; });
+  setTimeout(show, 2500);
+
+  let opened = false;
+  hit.addEventListener('pointerdown', () => stage.classList.add('seal-press'));
+  ['pointerup','pointerleave','pointercancel'].forEach(e => hit.addEventListener(e, () => stage.classList.remove('seal-press')));
+  hit.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    stage.classList.remove('seal-press');
+    stage.classList.add('open');
+    hit.remove();
+    if (navigator.vibrate) navigator.vibrate(15);
+    setTimeout(() => stage.classList.add('done'), 1800);
+  });
+</script>
+</body>
+</html>
