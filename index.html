@@ -188,6 +188,7 @@
   </button>
 </main>
 <canvas id="fx" aria-hidden="true"></canvas>
+<audio id="music" src="img/musica.mp3" preload="auto" loop playsinline></audio>
 
 <script>
   const app = document.getElementById('app');
@@ -214,10 +215,35 @@
   ]).then(() => { document.body.classList.add('loaded'); app.classList.add('ready'); });
   setTimeout(() => { document.body.classList.add('loaded'); app.classList.add('ready'); }, 4000);
 
+  // music: starts on the seal tap (browsers only allow sound after a touch), at 50% volume.
+  // iPhone ignores audio.volume, so the level goes through a Web Audio gain node.
+  const music = document.getElementById('music');
+  const VOLUME = 0.5;
+  function startMusic() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = new AC();
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(VOLUME, ctx.currentTime + 1.2);
+        ctx.createMediaElementSource(music).connect(gain).connect(ctx.destination);
+        ctx.resume();
+      } else {
+        music.volume = VOLUME;
+      }
+    } catch (e) { music.volume = VOLUME; }
+    const p = music.play();
+    if (p && p.catch) p.catch(() => {});
+    // if the page is left and comes back, keep playing
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) music.play().catch(() => {}); });
+  }
+
   const seal = document.getElementById('seal');
   let opened = false;
   seal.addEventListener('click', () => {
     if (opened) return; opened = true;
+    startMusic();
     const b = seal.getBoundingClientRect();
     app.classList.add('open');
     setTimeout(() => window.fxBurst && fxBurst(b.left + b.width / 2, b.top + b.height / 2), 200);
