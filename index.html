@@ -3,121 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Confraternização CAE Mulheres Butantã</title>
-<meta name="claude:search" content="Convite digital de confraternização de fim de ano em estilo natalino vermelho, verde e dourado. A pessoa vê um envelope fechado com um selo dourado no centro e, ao tocar no selo, as duas portas se abrem com animação e revelam o convite com data, horário e endereço. Parecido com um cartão de Natal animado ou convite de envelope interativo.">
-<meta name="theme-color" content="#3a0b0e">
-<link rel="preload" as="image" href="portas.jpg">
-<link rel="preload" as="image" href="capa.jpg">
-<link rel="preload" as="image" href="interior.jpg">
+<title>Confraternização · CAE Mulheres Butantã</title>
+<meta name="description" content="Você está convidada! Quarta, 16 de dezembro de 2026, às 15h30.">
+<meta property="og:title" content="Confraternização · CAE Mulheres Butantã">
+<meta property="og:description" content="Você está convidada! Toque no selo para abrir o convite.">
+<meta name="theme-color" content="#2a0508">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{height:100%;background:#1a0305}
   body{
-    background:#3a0b0e radial-gradient(ellipse at 50% 40%,#6b1418 0%,#3a0b0e 70%);
-    display:flex;align-items:center;justify-content:center;
-    min-height:100vh;min-height:100dvh;overflow:hidden;
-    -webkit-tap-highlight-color:transparent;
+    overflow:hidden;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(ellipse at 50% 35%,#4a0a10 0%,#1a0305 75%);
+    font-family:"Cormorant Garamond",Georgia,serif;
   }
-  .stage{
-    width:min(calc(100vw - 20px), calc((100vh - 20px) * 105 / 148));
-    width:min(calc(100vw - 20px), calc((100dvh - 20px) * 105 / 148));
-    aspect-ratio:105/148;position:relative;
-    perspective:1600px;
-    opacity:0;transition:opacity .5s ease;
+  /* stage size and --u (1 unit = 1px on a 390x844 phone) are set from JS */
+  #app{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:var(--w,100vw);height:var(--h,100vh);
+    perspective:calc(var(--u,1px)*1400);
+    opacity:0;transition:opacity .6s ease;
   }
-  .stage.ready{opacity:1}
-  .card{position:absolute;inset:0;border-radius:6px;perspective:1600px;box-shadow:0 18px 50px rgba(0,0,0,.55);transition:box-shadow .6s ease .3s}
-  .open .card{box-shadow:none}
-  .interior{
-    position:absolute;inset:0;border-radius:6px;
-    background:url(interior.jpg) center/100% 100% no-repeat;
-    transform:scale(.94);opacity:0;filter:brightness(.7);
-    transition:transform 1.2s cubic-bezier(.2,.7,.2,1) .55s, opacity .9s ease .45s, filter 1.2s ease .55s;
-    box-shadow:0 18px 50px rgba(0,0,0,.55);
-  }
-  .door{
-    position:absolute;top:0;bottom:0;width:50%;
-    background-image:url(portas.jpg);background-size:200% 100%;background-repeat:no-repeat;
-    backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    transition:transform 1.25s cubic-bezier(.55,.05,.25,1) .35s, filter 1.25s ease .35s;
-    will-change:transform;
-  }
-  .door.l{left:0;background-position:0 0;transform-origin:left center;border-radius:6px 0 0 6px}
-  .door.r{right:0;background-position:100% 0;transform-origin:right center;border-radius:0 6px 6px 0}
-  /* seal and phrase come from the original cover, clipped to their area */
-  .piece{position:absolute;inset:0;background:url(capa.jpg) center/100% 100% no-repeat;pointer-events:none;
-    transition:opacity .45s ease, transform .5s ease}
-  .phrase{clip-path:inset(66.6% 21.5% 23.6% 21.5% round 14px)}
-  .seal{clip-path:ellipse(20.3% 14.4% at 50% 50%);transform-origin:50% 50%}
-  .glow{
-    position:absolute;left:50%;top:50%;width:41%;aspect-ratio:1;transform:translate(-50%,-50%);
-    border-radius:50%;pointer-events:none;
-    box-shadow:0 0 0 0 rgba(243,227,181,.55);
-    animation:pulse 2.2s ease-out infinite;
-  }
-  @keyframes pulse{
-    0%{box-shadow:0 0 0 0 rgba(243,227,181,.6)}
-    70%{box-shadow:0 0 0 18px rgba(243,227,181,0)}
-    100%{box-shadow:0 0 0 0 rgba(243,227,181,0)}
-  }
-  button.hit{
-    position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);
-    border-radius:50%;border:0;background:transparent;cursor:pointer;
-  }
-  button.hit:focus-visible{outline:3px solid #f3e3b5;outline-offset:4px}
-  .seal-press .seal{transform:scale(.93)}
+  #app.ready{opacity:1}
+  .u{--x:var(--u,1px)}
 
-  .open .seal{opacity:0;transform:scale(1.25)}
-  .open .phrase{opacity:0}
-  .open .glow{display:none}
-  .open .door.l{transform:rotateY(-108deg);filter:brightness(.55)}
-  .open .door.r{transform:rotateY(108deg);filter:brightness(.55)}
-  .open .interior{transform:none;opacity:1;filter:none}
-  .done .door,.done .card{visibility:hidden}
+  /* ---------- cover: two doors ---------- */
+  .door{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;
+    transition:transform 1.5s cubic-bezier(.6,.04,.25,1) .35s, filter 1.5s ease .35s;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;z-index:3}
+  .door.l{left:0;transform-origin:left center}
+  .door.r{right:0;transform-origin:right center}
+  .scene{position:absolute;top:0;bottom:0;width:200%}
+  .door.l .scene{left:0}
+  .door.r .scene{left:-100%}
+  .velvet{position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 42%,rgba(255,120,120,.16),transparent 70%),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,rgba(255,255,255,.025) 2px 4px),
+      radial-gradient(ellipse at 50% 40%,#a11d27 0%,#7a1119 50%,#3f070c 100%);}
+  .grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  /* gold frame drawn inside each door */
+  .frame{position:absolute;inset:calc(var(--u)*12);border:calc(var(--u)*1.6) solid #d4af5a;pointer-events:none;
+    box-shadow:inset 0 0 0 calc(var(--u)*4) rgba(0,0,0,.18), inset 0 0 0 calc(var(--u)*5.5) rgba(212,175,90,.55)}
+  .door.l .frame{right:calc(var(--u)*6)}
+  .door.r .frame{left:calc(var(--u)*6)}
+  .door.l::after,.door.r::after{content:"";position:absolute;top:0;bottom:0;width:calc(var(--u)*3);
+    background:linear-gradient(90deg,#8a6a1c,#f4d98b,#8a6a1c)}
+  .door.l::after{right:0}.door.r::after{left:0}
+  .garland{position:absolute;left:-3%;width:106%;top:calc(var(--u)*-14);filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*6) rgba(0,0,0,.35))}
+  .ribbon{position:absolute;left:0;right:0;top:calc(46% - var(--u)*19);height:calc(var(--u)*38);
+    background:linear-gradient(180deg,#5c0a10 0%,#c3202c 18%,#e8505a 32%,#b71a26 50%,#8f111b 72%,#c3202c 88%,#5c0a10 100%);
+    box-shadow:0 calc(var(--u)*4) calc(var(--u)*10) rgba(0,0,0,.35)}
+  .ribbon::before,.ribbon::after{content:"";position:absolute;left:0;right:0;height:calc(var(--u)*3);background:linear-gradient(90deg,#9c7a26,#f3d98a,#9c7a26,#f3d98a,#9c7a26)}
+  .ribbon::before{top:calc(var(--u)*3)}.ribbon::after{bottom:calc(var(--u)*3)}
+  .tree{position:absolute;bottom:calc(var(--u)*-6);height:38%;filter:drop-shadow(0 0 calc(var(--u)*14) rgba(255,200,120,.28))}
+  .tree.a{left:-9%}
+  .tree.b{right:-9%;transform:scaleX(-1)}
 
-  @media (prefers-reduced-motion:reduce){
+  .phrase{position:absolute;left:0;right:0;top:61%;text-align:center;z-index:4;pointer-events:none;
+    font-family:"Great Vibes",cursive;font-size:calc(var(--u)*33);line-height:1.15;
+    color:#f6e1a6;text-shadow:0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.55);transition:opacity .4s ease}
 
-    .glow{animation:none}
-  }
-  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-  .shine{
-    position:absolute;left:50%;top:50%;width:40.6%;aspect-ratio:1;transform:translate(-50%,-50%);
-    border-radius:50%;overflow:hidden;pointer-events:none;transition:opacity .3s ease;
-  }
-  .shine::before{
-    content:"";position:absolute;top:-30%;bottom:-30%;width:38%;left:-60%;
-    background:linear-gradient(100deg,rgba(255,250,230,0) 0%,rgba(255,250,230,.55) 50%,rgba(255,250,230,0) 100%);
-    transform:skewX(-18deg);mix-blend-mode:screen;
-    animation:sweep 3.6s ease-in-out infinite 1s;
-  }
-  @keyframes sweep{0%{left:-60%}45%{left:130%}100%{left:130%}}
-  .open .shine{opacity:0}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* ---------- the seal ---------- */
+  .seal{position:absolute;left:50%;top:46%;width:calc(var(--u)*156);height:calc(var(--u)*156);
+    transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;z-index:5;
+    background:
+      radial-gradient(circle at 34% 28%,#fff6d0 0%,rgba(255,246,208,0) 32%),
+      radial-gradient(circle at 50% 50%,#e9c463 0%,#c99a36 58%,#8a6519 100%);
+    box-shadow:0 calc(var(--u)*10) calc(var(--u)*26) rgba(0,0,0,.5), inset 0 0 0 calc(var(--u)*5) #f3e3b5,
+      inset 0 0 0 calc(var(--u)*7) #9c7524, inset 0 calc(var(--u)*-6) calc(var(--u)*14) rgba(90,60,10,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5b0f14;
+    transition:transform .55s cubic-bezier(.3,1.4,.5,1), opacity .45s ease;overflow:hidden}
+  .seal::before{content:"";position:absolute;inset:calc(var(--u)*13);border-radius:50%;border:calc(var(--u)*1) solid rgba(110,70,15,.55)}
+  .seal .c{font-family:Cinzel,serif;font-weight:700;font-size:calc(var(--u)*42);letter-spacing:calc(var(--u)*3);line-height:1;
+    text-shadow:0 calc(var(--u)*1) 0 rgba(255,240,200,.7), 0 calc(var(--u)*-1) 0 rgba(60,10,10,.35)}
+  .seal .m{font-family:Cinzel,serif;font-weight:500;font-size:calc(var(--u)*9.5);letter-spacing:calc(var(--u)*1.6);margin-top:calc(var(--u)*6)}
+  .seal .t{font-style:italic;font-size:calc(var(--u)*13);margin-top:calc(var(--u)*7);opacity:.85}
+  .seal .shine{position:absolute;top:-30%;bottom:-30%;width:40%;left:-70%;transform:skewX(-18deg);pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,252,235,0),rgba(255,252,235,.6),rgba(255,252,235,0));animation:sweep 3.8s ease-in-out infinite 1.2s}
+  @keyframes sweep{0%{left:-70%}45%,100%{left:140%}}
+  .seal:active{transform:translate(-50%,-50%) scale(.94)}
+  .seal:focus-visible{outline:3px solid #f3e3b5;outline-offset:6px}
+  .pulse{position:absolute;left:50%;top:46%;width:calc(var(--u)*156);height:calc(var(--u)*156);transform:translate(-50%,-50%);
+    border-radius:50%;z-index:4;pointer-events:none;animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(246,225,166,.55)}75%,100%{box-shadow:0 0 0 calc(var(--u)*26) rgba(246,225,166,0)}}
+
+  /* ---------- inside ---------- */
+  .inside{position:absolute;inset:0;z-index:1;overflow:hidden;color:#f3e6c4;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 38%,rgba(120,200,150,.13),transparent 70%),
+      radial-gradient(ellipse at 50% 40%,#1d5a3b 0%,#103a27 55%,#061a10 100%);
+    transform:scale(.95);filter:brightness(.55);transition:transform 1.5s cubic-bezier(.2,.7,.2,1) .5s, filter 1.4s ease .5s}
+  .inside .grain{opacity:.18}
+  .inside .frame{inset:calc(var(--u)*12)}
+  .branch{position:absolute;top:calc(var(--u)*-8);width:62%;filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*6) rgba(0,0,0,.4))}
+  .branch.a{left:-8%;transform:rotate(14deg)}
+  .branch.b{right:-8%;transform:scaleX(-1) rotate(14deg)}
+  .gtree{position:absolute;bottom:calc(var(--u)*-4);height:27%;opacity:.95;filter:drop-shadow(0 0 calc(var(--u)*12) rgba(255,210,120,.3))}
+  .gtree.a{left:-7%}.gtree.b{right:-7%;transform:scaleX(-1)}
+  .content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:calc(var(--u)*96) calc(var(--u)*30) calc(var(--u)*150);gap:calc(var(--u)*15)}
+  .gold{background:linear-gradient(180deg,#fbeab0 0%,#e2bd5f 48%,#b38429 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .org{font-family:Cinzel,serif;font-weight:500;font-size:calc(var(--u)*12.5);letter-spacing:calc(var(--u)*3.2);color:#e8cf8e}
+  .title{font-family:"Great Vibes",cursive;font-size:calc(var(--u)*58);line-height:1.15;padding:0 .3em;margin:calc(var(--u)*-6) -.3em calc(var(--u)*-8);white-space:nowrap;
+    filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.45))}
+  .lead{font-style:italic;font-weight:500;font-size:calc(var(--u)*19);line-height:1.2;color:#f6e1a6}
+  .msg{font-size:calc(var(--u)*16.5);line-height:1.45;color:#efe3c6;max-width:calc(var(--u)*320)}
+  .orn{display:flex;align-items:center;gap:calc(var(--u)*10);width:calc(var(--u)*220);color:#d4af5a}
+  .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d4af5a,transparent)}
+  .orn b{font-size:calc(var(--u)*12)}
+  .date .mon{font-family:Cinzel,serif;font-size:calc(var(--u)*13);letter-spacing:calc(var(--u)*3);color:#e8cf8e}
+  .date .row{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*14);margin-top:calc(var(--u)*4)}
+  .date .side{font-family:Cinzel,serif;font-size:calc(var(--u)*14);letter-spacing:calc(var(--u)*2.5);color:#f3e6c4;
+    border-top:1px solid #d4af5a;border-bottom:1px solid #d4af5a;padding:calc(var(--u)*5) calc(var(--u)*10);min-width:calc(var(--u)*86)}
+  .date .day{font-family:Cinzel,serif;font-weight:700;font-size:calc(var(--u)*52);line-height:1}
+  .addr{font-family:Cinzel,serif;font-size:calc(var(--u)*13.5);letter-spacing:calc(var(--u)*1.5);line-height:1.5;color:#f3e6c4}
+  .addr small{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;letter-spacing:0;font-size:calc(var(--u)*13);color:#cdbb8f}
+  .close{font-style:italic;font-size:calc(var(--u)*18);color:#f6e1a6}
+
+  /* ---------- opened ---------- */
+  .open .seal{transform:translate(-50%,-50%) scale(1.35);opacity:0;pointer-events:none}
+  .open .pulse,.open .phrase{opacity:0;animation:none}
+  .open .door.l{transform:rotateY(-110deg);filter:brightness(.45)}
+  .open .door.r{transform:rotateY(110deg);filter:brightness(.45)}
+  .open .inside{transform:none;filter:none}
+  .done .door,.done .seal,.done .pulse,.done .phrase{display:none}
+
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+  .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d4af5a;
+    font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:18px;letter-spacing:1px;transition:opacity .4s}
+  .loaded .loading{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-<main class="stage" id="stage">
-  <div class="interior" role="img" aria-label="Convite: CAE Mulheres Butantã. Confraternização. Quarta-feira, 16 de dezembro de 2026, às 15h30, na Rua Doutor Paulo Leite de Oliveira. Sua presença faz parte dessa celebração."></div>
-  <div class="card" id="card">
-    <div class="door l"></div>
-    <div class="door r"></div>
-    <div class="piece phrase"></div>
-    <div class="glow"></div>
-    <div class="piece seal"></div>
-    <div class="shine"></div>
-    <button class="hit" id="hit" aria-label="Toque no selo para abrir o convite"></button>
-  </div>
-  <p class="sr">Confraternização do CAE Mulheres Butantã. Celebre o ano que a gente fez acontecer!</p>
+<div class="loading">preparando seu convite…</div>
+
+<main id="app">
+  <section class="inside" aria-label="Convite">
+    <div class="grain"></div>
+    <img class="branch a" src="img/galho.png" alt="">
+    <img class="branch b" src="img/galho.png" alt="">
+    <img class="gtree a" src="img/arvore-dourada.png" alt="">
+    <img class="gtree b" src="img/arvore-dourada.png" alt="">
+    <div class="frame"></div>
+    <div class="content">
+      <p class="org">CAE MULHERES BUTANTÃ</p>
+      <h1 class="title gold">Confraternização</h1>
+      <p class="lead">Celebre o ano que a gente<br>fez acontecer!</p>
+      <p class="msg">Cada desafio enfrentado, cada troca e cada conquista fizeram parte do nosso caminho. Com dedicação, cuidado e trabalho em equipe, construímos juntas um ano que merece ser celebrado. Vamos nos reunir para agradecer pela caminhada e compartilhar bons momentos!</p>
+      <div class="orn"><i></i><b>✦</b><i></i></div>
+      <div class="date">
+        <p class="mon">DEZEMBRO · 2026</p>
+        <div class="row"><span class="side">QUARTA</span><span class="day gold">16</span><span class="side">15H30</span></div>
+      </div>
+      <p class="addr">RUA DOUTOR PAULO<br>LEITE DE OLIVEIRA</p>
+      <p class="close">Sua presença faz parte dessa celebração.</p>
+    </div>
+  </section>
+
+  <template id="sceneTpl">
+    <div class="scene">
+      <div class="velvet"></div>
+      <div class="grain"></div>
+      <img class="garland" src="img/enfeites.png" alt="">
+      <div class="ribbon"></div>
+      <img class="tree a" src="img/arvore.png" alt="">
+      <img class="tree b" src="img/arvore.png" alt="">
+    </div>
+  </template>
+  <div class="door l"><div class="frame"></div></div>
+  <div class="door r"><div class="frame"></div></div>
+
+  <p class="phrase">Celebre o ano que a gente<br>fez acontecer!</p>
+  <div class="pulse"></div>
+  <button class="seal" id="seal" aria-label="Toque no selo para abrir o convite">
+    <span class="c">CAE</span>
+    <span class="m">MULHERES BUTANTÃ</span>
+    <span class="t">toque para abrir</span>
+    <span class="shine"></span>
+  </button>
 </main>
 <canvas id="fx" aria-hidden="true"></canvas>
+
 <script>
-  /* light effects: falling snow and gold glints, plus a burst when the seal opens */
+  const app = document.getElementById('app');
+  const tpl = document.getElementById('sceneTpl');
+  document.querySelectorAll('.door').forEach(d => d.prepend(tpl.content.cloneNode(true)));
+
+  // fill the phone screen; on wide screens keep a phone-like portrait card
+  function fit() {
+    const vw = innerWidth, vh = innerHeight;
+    let w = vw, h = vh;
+    if (vw / vh > 0.66) { h = vh; w = Math.round(vh * 0.56); }
+    const u = Math.min(w / 390, h / 844);
+    app.style.setProperty('--w', w + 'px');
+    app.style.setProperty('--h', h + 'px');
+    app.style.setProperty('--u', u + 'px');
+  }
+  fit(); addEventListener('resize', fit);
+
+  // show once images and fonts are in
+  const imgs = [...document.images];
+  Promise.all([
+    ...imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })),
+    document.fonts ? document.fonts.ready : 0
+  ]).then(() => { document.body.classList.add('loaded'); app.classList.add('ready'); });
+  setTimeout(() => { document.body.classList.add('loaded'); app.classList.add('ready'); }, 4000);
+
+  const seal = document.getElementById('seal');
+  let opened = false;
+  seal.addEventListener('click', () => {
+    if (opened) return; opened = true;
+    const b = seal.getBoundingClientRect();
+    app.classList.add('open');
+    setTimeout(() => window.fxBurst && fxBurst(b.left + b.width / 2, b.top + b.height / 2), 200);
+    setTimeout(() => app.classList.add('done'), 2100);
+  });
+</script>
+<script>
+  /* snow and gold glints, plus a burst when the seal opens */
   (() => {
     const cv = document.getElementById('fx'), cx = cv.getContext('2d');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let W = 0, H = 0, dpr = 1;
+    let W = 0, H = 0;
     const fit = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
       W = innerWidth; H = innerHeight;
       cv.width = W * dpr; cv.height = H * dpr;
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -125,24 +238,24 @@
     fit(); addEventListener('resize', fit);
     const rnd = (a, b) => a + Math.random() * (b - a);
     const GOLD = ['255,226,150', '243,210,120', '255,244,210', '230,190,100'];
-    const N = Math.round(Math.min(90, W * H / 6000) * (reduce ? .5 : 1));
-    const flakes = Array.from({length: N}, () => mk(true));
-    function mk(any) {
-      const glint = Math.random() < .38;
+    const N = Math.round(Math.min(80, W * H / 6500) * (reduce ? .5 : 1));
+    const mk = any => {
+      const glint = Math.random() < .4;
       return { x: rnd(0, W), y: any ? rnd(0, H) : rnd(-40, -5), r: glint ? rnd(2.5, 5) : rnd(1, 2.6),
         vy: glint ? rnd(10, 22) : rnd(14, 34), sway: rnd(6, 18), ph: rnd(0, 6.28), sp: rnd(.6, 1.6),
         glint, c: glint ? GOLD[(Math.random() * 4) | 0] : '255,250,240', a: glint ? rnd(.6, 1) : rnd(.35, .75) };
-    }
+    };
+    const flakes = Array.from({length: N}, () => mk(true));
     const burst = [];
     window.fxBurst = (x, y) => {
-      const K = reduce ? 70 : 140;
+      const K = reduce ? 70 : 150;
       for (let i = 0; i < K; i++) {
-        const ang = rnd(0, 6.283), sp = rnd(80, 420);
+        const ang = rnd(0, 6.283), sp = rnd(80, 430);
         burst.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - rnd(40, 160), r: rnd(1.5, 4.5),
           life: 0, max: rnd(1.1, 2.2), c: GOLD[(Math.random() * 4) | 0], star: Math.random() < .5 });
       }
     };
-    function star(x, y, r, a, c) {
+    const star = (x, y, r, a, c) => {
       cx.fillStyle = `rgba(${c},${a})`;
       cx.beginPath();
       cx.moveTo(x, y - r * 2.2); cx.quadraticCurveTo(x, y, x + r * 2.2, y);
@@ -151,14 +264,14 @@
       const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.4);
       g.addColorStop(0, `rgba(${c},${a * .7})`); g.addColorStop(1, `rgba(${c},0)`);
       cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.4, 0, 6.283); cx.fill();
-    }
-    function dot(x, y, r, a, c) {
+    };
+    const dot = (x, y, r, a, c) => {
       const g = cx.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`);
       cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill();
-    }
+    };
     let last = performance.now();
-    function frame(now) {
+    (function frame(now) {
       const dt = Math.min((now - last) / 1000, .05); last = now;
       const t = now / 1000;
       cx.clearRect(0, 0, W, H);
@@ -177,33 +290,8 @@
         p.star ? star(p.x, p.y, p.r * .8, a, p.c) : dot(p.x, p.y, p.r * 1.6, a, p.c);
       }
       requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+    })(last);
   })();
-</script>
-<script>
-  const stage = document.getElementById('stage');
-  const hit = document.getElementById('hit');
-  const srcs = ['portas.jpg','capa.jpg','interior.jpg'];
-  let left = srcs.length;
-  const show = () => stage.classList.add('ready');
-  srcs.forEach(s => { const i = new Image(); i.onload = i.onerror = () => { if (--left === 0) show(); }; i.src = s; });
-  setTimeout(show, 2500);
-
-  let opened = false;
-  hit.addEventListener('pointerdown', () => stage.classList.add('seal-press'));
-  ['pointerup','pointerleave','pointercancel'].forEach(e => hit.addEventListener(e, () => stage.classList.remove('seal-press')));
-  hit.addEventListener('click', () => {
-    if (opened) return;
-    opened = true;
-    stage.classList.remove('seal-press');
-    const b = hit.getBoundingClientRect();
-    stage.classList.add('open');
-    setTimeout(() => window.fxBurst && fxBurst(b.left + b.width / 2, b.top + b.height / 2), 180);
-    hit.remove();
-    if (navigator.vibrate) navigator.vibrate(15);
-    setTimeout(() => stage.classList.add('done'), 1800);
-  });
 </script>
 </body>
 </html>
